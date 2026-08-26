@@ -88,17 +88,17 @@ public class LoadingPlugin implements IFMLLoadingPlugin {
     }
 
     @LateMixin
-    public static class MapwriterLateMixins implements ILateMixinLoader {
+    public static class MoreHealthLateMixins implements ILateMixinLoader {
 
         @Override
         public String getMixinConfig() {
-            return "mixins.compat.mapwriter.late.replaymod.json";
+            return "mixins.compat.morehealth.replaymod.json";
         }
 
         @Override
         public List<String> getMixins(Set<String> loadedMods) {
-            if (loadedMods.contains("MapWriter")) {
-                return Collections.singletonList("MixinMwForge");
+            if (loadedMods.contains("morehealth")) {
+                return Collections.singletonList("MixinPlayerHandler");
             }
             return Collections.emptyList();
         }

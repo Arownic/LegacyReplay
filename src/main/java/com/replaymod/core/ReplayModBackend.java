@@ -25,8 +25,9 @@ import java.nio.charset.StandardCharsets;
 
 @Mod(modid = ReplayMod.MOD_ID,
         useMetadata = true,
-        version = "1.7.10-2.5.2-67-gf5af283-dirty",
+        version = "0.2.0",
         acceptedMinecraftVersions = "[ 1.7.10 ]",
+        dependencies = "required-after:unimixins",
         acceptableRemoteVersions = "*",
         guiFactory = "com.replaymod.core.gui.GuiFactory")
 public class ReplayModBackend {

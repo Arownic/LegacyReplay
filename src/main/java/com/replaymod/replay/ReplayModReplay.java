@@ -51,6 +51,10 @@ public class ReplayModReplay implements Module {
         return replayHandler;
     }
 
+    protected boolean inReplay;
+
+    public boolean getReplayStatus() {return inReplay;}
+
     public ReplayModReplay(ReplayMod core) {
         this.core = core;
         ILogger.setLogger(new ReplayStudioLogger());

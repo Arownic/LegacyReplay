@@ -39,7 +39,6 @@ import de.johni0702.minecraft.gui.popup.GuiInfoPopup;
 import de.johni0702.minecraft.gui.utils.Colors;
 
 import cpw.mods.fml.client.FMLClientHandler;
-import cpw.mods.fml.common.Loader;
 import com.replaymod.replay.gui.screen.GuiOpeningReplay;
 import net.minecraft.entity.EntityLivingBase;
 
@@ -49,6 +48,7 @@ import java.net.SocketAddress;
 import static com.replaymod.core.versions.MCVer.*;
 import static com.replaymod.replay.ReplayModReplay.LOGGER;
 import static com.replaymod.core.versions.MCVer.GlStateManager.*;
+import static com.replaymod.replay.ReplayModReplay.instance;
 import static org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT;
 import static org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT;
 
@@ -103,6 +103,7 @@ public class ReplayHandler {
 
         fullReplaySender = new FullReplaySender(this, replayFile, false);
 
+        ReplayModReplay.instance.inReplay = true;
         setup();
 
         overlay = new GuiReplayOverlay(this);
@@ -166,6 +167,7 @@ public class ReplayHandler {
         mc.displayGuiScreen(null);
 
         ReplayClosedCallback.EVENT.invoker().replayClosed(this);
+        ReplayModReplay.instance.inReplay = false;
     }
 
     private void setup() {
@@ -176,13 +178,8 @@ public class ReplayHandler {
         NetworkManager networkManager = new NetworkManager(true) {
             @Override
             public SocketAddress getRemoteAddress() {
-                // See https://github.com/Dyonovan/TCNodeTracker/issues/37
-                if (Loader.isModLoaded("tcnodetracker")) {
-                    StackTraceElement elem = Thread.currentThread().getStackTrace()[2];
-                    if ("com.dyonovan.tcnodetracker.events.ClientConnectionEvent".equals(elem.getClassName())) {
-                        LOGGER.debug("TCNodeTracker crash workaround applied");
-                        return new InetSocketAddress("replaymod.dummy", 0);
-                    }
+                if (instance.inReplay) {
+                    return new InetSocketAddress("replaymod.dummy", 0);
                 }
                 return super.getRemoteAddress();
             }

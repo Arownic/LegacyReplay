@@ -1,6 +1,7 @@
 package com.replaymod.compat.morehealth;
 
 import com.nohero.morehealth.mod_moreHealthEnhanced;
+import com.replaymod.replay.ReplayModReplay;
 import de.johni0702.minecraft.gui.utils.EventRegistrations;
 import com.replaymod.replay.ReplayHandler;
 import com.replaymod.replay.events.ReplayClosedCallback;
@@ -13,7 +14,6 @@ public class MoreHealthHudManager extends EventRegistrations {
 
     private boolean prevRenderCustomGUI;
     private boolean prevMinimalisticGUI;
-    private boolean inReplay;
 
     { on(ReplayOpenedCallback.EVENT, this::disableGUI); }
     public void disableGUI(ReplayHandler handler) {
@@ -22,14 +22,12 @@ public class MoreHealthHudManager extends EventRegistrations {
 
         mod_moreHealthEnhanced.renderCustomGUI = false;
         mod_moreHealthEnhanced.minimalisticGUI = false;
-        inReplay = true;
     }
 
     { on(ReplayClosedCallback.EVENT, this::reenableGUI); }
     public void reenableGUI(ReplayHandler handler) {
         mod_moreHealthEnhanced.renderCustomGUI = prevRenderCustomGUI;
         mod_moreHealthEnhanced.minimalisticGUI = prevMinimalisticGUI;
-        inReplay = false;
     }
 
     // Runs before MoreHealthHUD's own (default-priority) listeners, so when
@@ -39,7 +37,7 @@ public class MoreHealthHudManager extends EventRegistrations {
     // since vanilla's overlay code checks event.isCanceled() too.
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void hideVanillaHud(RenderGameOverlayEvent.Pre event) {
-        if (!inReplay) {
+        if (!ReplayModReplay.instance.getReplayStatus()) {
             return;
         }
         if (event.type == RenderGameOverlayEvent.ElementType.HEALTH
